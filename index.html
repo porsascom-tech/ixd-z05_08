@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Z05–Z08 課題｜インタラクションデザイン</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500&family=Noto+Serif+JP:wght@300;400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f7f6f3;
+    --ink: #1a1916;
+    --mid: #7a7872;
+    --line: #dddbd5;
+    --accent: #c8553d;
+    --warm: #e8e4dc;
+    --serif: 'Noto Serif JP', serif;
+    --sans: 'Noto Sans JP', sans-serif;
+    --mono: 'DM Mono', monospace;
+    --gap: clamp(2rem, 5vw, 5rem);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.75;
+    font-size: clamp(14px, 1.5vw, 16px);
+    font-weight: 300;
+    overflow-x: hidden;
+    padding-bottom: 5rem;
+  }
+
+  /* ── Nav ─────────────────────────────── */
+  nav {
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem clamp(1.5rem, 6vw, 4rem);
+    gap: 1rem;
+  }
+  .nav-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .12em;
+    color: var(--mid);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .nav-links {
+    display: flex; gap: 2rem; list-style: none; flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .nav-links a {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .1em;
+    color: var(--mid); text-decoration: none; text-transform: uppercase;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-toggle {
+    display: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--line);
+    background: rgba(247, 246, 243, .72);
+    color: var(--ink);
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+  }
+  .nav-toggle span,
+  .nav-toggle::before,
+  .nav-toggle::after {
+    content: '';
+    display: block;
+    width: 1.1rem;
+    height: 1px;
+    background: currentColor;
+    transition: transform .2s, opacity .2s;
+  }
+  .nav-toggle {
+    flex-direction: column;
+    gap: .3rem;
+  }
+  nav.is-open .nav-toggle::before { transform: translateY(.4rem) rotate(45deg); }
+  nav.is-open .nav-toggle span { opacity: 0; }
+  nav.is-open .nav-toggle::after { transform: translateY(-.4rem) rotate(-45deg); }
+
+  @media (max-width: 720px) {
+    nav {
+      position: relative;
+      align-items: center;
+    }
+    .nav-label {
+      max-width: calc(100% - 3.5rem);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nav-toggle { display: inline-flex; }
+    .nav-links {
+      position: absolute;
+      left: 1rem;
+      right: 1rem;
+      top: calc(100% + .5rem);
+      z-index: 120;
+      display: none;
+      flex-direction: column;
+      gap: 0;
+      padding: .4rem;
+      border: 1px solid var(--line);
+      background: rgba(247, 246, 243, .94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 18px 40px rgba(26, 25, 22, .12);
+    }
+    nav.is-open .nav-links { display: flex; }
+    .nav-links a {
+      display: block;
+      padding: .75rem .8rem;
+    }
+  }
+
+  /* ── Hero ─────────────────────────────── */
+  .hero {
+    padding: clamp(4rem, 10vw, 9rem) clamp(1.5rem, 6vw, 4rem) clamp(3rem, 8vw, 7rem);
+    border-bottom: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem 4rem;
+    align-items: end;
+  }
+  .hero-eyebrow {
+    grid-column: 1 / -1;
+    display: flex; align-items: center; gap: 1.2rem;
+  }
+  .eyebrow-tag {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .15em;
+    color: var(--accent); text-transform: uppercase;
+    border: 1px solid var(--accent); padding: .25rem .7rem; border-radius: 2px;
+  }
+  .eyebrow-line { flex: 1; height: 1px; background: var(--line); max-width: 160px; }
+  .eyebrow-sub {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .08em; color: var(--mid);
+  }
+  .hero-title {
+    font-family: var(--serif); font-weight: 300;
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    line-height: 1.35;
+    letter-spacing: -.01em;
+  }
+  .hero-title em {
+    font-style: normal; color: var(--accent);
+  }
+  .hero-meta { align-self: end; }
+  .hero-meta p {
+    font-size: 13px; color: var(--mid); line-height: 2;
+  }
+  .hero-meta strong { color: var(--ink); font-weight: 500; }
+  .badge-row { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1.5rem; }
+  .badge {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .08em;
+    background: var(--warm); color: var(--mid);
+    padding: .3rem .8rem; border-radius: 2px;
+  }
+
+  @media (max-width: 640px) {
+    .hero { grid-template-columns: 1fr; }
+  }
+
+  /* ── Slideshow ───────────────────────── */
+  .slideshow-section {
+    padding: clamp(2.5rem, 7vw, 5rem) clamp(1.5rem, 6vw, 4rem);
+    border-bottom: 1px solid var(--line);
+    background: var(--warm);
+  }
+  .slideshow-shell {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .slideshow-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  .slideshow-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .12em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  .slideshow-count {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .08em;
+    color: var(--mid);
+  }
+  .slideshow {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .slides {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    min-height: 220px;
+  }
+  .slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity .7s ease;
+  }
+  .slide.is-active { opacity: 1; }
+  .slide img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+  }
+  .slide-button {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2.6rem;
+    height: 2.6rem;
+    border: 1px solid rgba(26, 25, 22, .18);
+    background: rgba(247, 246, 243, .82);
+    color: var(--ink);
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background .2s, border-color .2s, color .2s;
+  }
+  .slide-button:hover,
+  .slide-button:focus-visible {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+    outline: none;
+  }
+  .slide-button.prev { left: 1rem; }
+  .slide-button.next { right: 1rem; }
+  .slideshow-dots {
+    display: flex;
+    justify-content: center;
+    gap: .45rem;
+    flex-wrap: wrap;
+    padding: 1rem 1.2rem;
+    border-top: 1px solid var(--line);
+  }
+  .slideshow-dot {
+    width: .5rem;
+    height: .5rem;
+    border: 1px solid var(--mid);
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    transition: background .2s, border-color .2s, transform .2s;
+  }
+  .slideshow-dot.is-active {
+    background: var(--accent);
+    border-color: var(--accent);
+    transform: scale(1.25);
+  }
+
+  @media (max-width: 640px) {
+    .slideshow-header { flex-direction: column; gap: .25rem; }
+    .slides { min-height: 180px; }
+    .slide-button {
+      width: 2.2rem;
+      height: 2.2rem;
+      font-size: 1.35rem;
+    }
+    .slide-button.prev { left: .6rem; }
+    .slide-button.next { right: .6rem; }
+  }
+
+  /* ── Section wrapper ─────────────────── */
+  .section {
+    padding: var(--gap) clamp(1.5rem, 6vw, 4rem);
+    border-bottom: 1px solid var(--line);
+  }
+  .section-header {
+    display: flex; align-items: baseline; gap: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+  .section-num {
+    font-family: var(--mono); font-size: 11px;
+    color: var(--accent); letter-spacing: .1em; white-space: nowrap;
+  }
+  .section-title {
+    font-family: var(--serif); font-weight: 300;
+    font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+    letter-spacing: -.01em;
+  }
+
+  /* ── Purpose ─────────────────────────── */
+  .purpose-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  .purpose-card {
+    background: var(--bg); padding: 1.8rem;
+    transition: background .2s;
+  }
+  .purpose-card:hover { background: var(--warm); }
+  .purpose-icon {
+    font-family: var(--mono); font-size: 10px; letter-spacing: .15em;
+    color: var(--accent); margin-bottom: 1rem; text-transform: uppercase;
+  }
+  .purpose-text { font-size: 14px; line-height: 1.8; color: var(--ink); }
+
+  /* ── Deliverables ────────────────────── */
+  .deliverables { display: flex; flex-direction: column; gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .deliverable-item {
+    background: var(--bg);
+    display: grid;
+    grid-template-columns: 3rem 1fr auto;
+    align-items: start;
+    gap: 1.5rem; padding: 1.8rem 2rem;
+    transition: background .2s;
+  }
+  .deliverable-item:hover { background: var(--warm); }
+  .dl-num {
+    font-family: var(--mono); font-size: 11px; color: var(--mid);
+    padding-top: .25rem;
+  }
+  .dl-title { font-weight: 500; font-size: 15px; margin-bottom: .5rem; }
+  .dl-body { font-size: 13px; color: var(--mid); line-height: 1.8; }
+  .dl-body ul { padding-left: 1.1rem; }
+  .dl-body li { margin-bottom: .25rem; }
+  .dl-tag {
+    font-family: var(--mono); font-size: 10px; letter-spacing: .1em;
+    background: var(--warm); color: var(--mid);
+    padding: .2rem .6rem; border-radius: 2px; white-space: nowrap;
+    align-self: start;
+  }
+
+  @media (max-width: 560px) {
+    .deliverable-item { grid-template-columns: 2.5rem 1fr; }
+    .dl-tag { display: none; }
+  }
+
+  /* ── Schedule ────────────────────────── */
+  .schedule-track {
+    display: flex; flex-direction: column; gap: 0;
+    position: relative;
+    padding-left: 3rem;
+  }
+  .schedule-track::before {
+    content: ''; position: absolute; left: 11px; top: 8px; bottom: 8px;
+    width: 1px; background: var(--line);
+  }
+  .schedule-week {
+    position: relative; padding: 1.8rem 0 1.8rem 1.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .schedule-week:last-child { border-bottom: none; }
+  .schedule-dot {
+    position: absolute; left: -2.25rem; top: 2.1rem;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--bg); border: 2px solid var(--line);
+    transition: border-color .2s, background .2s;
+  }
+  .schedule-week:hover .schedule-dot { border-color: var(--accent); background: var(--accent); }
+  .week-code {
+    font-family: var(--mono); font-size: 11px;
+    color: var(--accent); letter-spacing: .1em; margin-bottom: .4rem;
+  }
+  .week-theme {
+    font-weight: 500; font-size: 15px; margin-bottom: .6rem;
+  }
+  .week-body { font-size: 13px; color: var(--mid); line-height: 1.85; }
+
+  /* ── Criteria table ─────────────────── */
+  .criteria-table { width: 100%; border-collapse: collapse; }
+  .criteria-table th, .criteria-table td {
+    text-align: left; padding: 1rem 1.2rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+  }
+  .criteria-table th {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .1em;
+    color: var(--mid); text-transform: uppercase;
+    background: var(--warm); font-weight: 400;
+  }
+  .criteria-table td:first-child { color: var(--accent); font-weight: 500; }
+  .criteria-table tr:hover td { background: var(--warm); }
+
+  /* ── Tips ─────────────────────────────── */
+  .tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+  }
+  .tip-card {
+    border: 1px solid var(--line); padding: 2rem;
+    background: var(--bg); transition: border-color .2s;
+  }
+  .tip-card:hover { border-color: var(--accent); }
+  .tip-step {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .12em;
+    color: var(--accent); margin-bottom: 1rem; text-transform: uppercase;
+  }
+  .tip-title { font-weight: 500; font-size: 15px; margin-bottom: .8rem; }
+  .tip-body { font-size: 13px; color: var(--mid); line-height: 1.85; }
+  .tip-body ul { padding-left: 1.1rem; }
+  .tip-body li { margin-bottom: .3rem; }
+
+  /* ── Notice ─────────────────────────── */
+  .notice-list { display: flex; flex-direction: column; gap: .8rem; }
+  .notice-item {
+    display: flex; align-items: baseline; gap: 1rem;
+    padding: 1.2rem 1.5rem;
+    border-left: 2px solid var(--line);
+    font-size: 14px; color: var(--mid); line-height: 1.8;
+    transition: border-color .2s;
+  }
+  .notice-item:hover { border-color: var(--accent); color: var(--ink); }
+
+  /* ── Footer ─────────────────────────── */
+  footer {
+    padding: 2.5rem clamp(1.5rem, 6vw, 4rem);
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 1rem;
+  }
+  footer p { font-family: var(--mono); font-size: 11px; color: var(--mid); letter-spacing: .08em; }
+
+  /* ── Fixed material link ─────────────── */
+  .fixed-link {
+    position: fixed;
+    bottom: 1rem;
+    z-index: 100;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: min(22rem, calc(100vw - 2rem));
+    padding: .9rem 1.4rem;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    backdrop-filter: blur(16px) saturate(1.2);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    box-shadow: 0 10px 28px rgba(26, 25, 22, .1);
+    transition: background .2s, border-color .2s, transform .2s;
+  }
+  .fixed-link:hover,
+  .fixed-link:focus-visible {
+    outline: none;
+    transform: translateY(-2px);
+  }
+  .sample-link,
+  .answer-link {
+    border: 1px solid rgba(255, 255, 255, .9);
+    background: rgba(247, 246, 243, .2);
+    color: var(--mid);
+  }
+  .sample-link { left: 1rem; }
+  .answer-link {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .answer-link:hover,
+  .answer-link:focus-visible { transform: translateX(-50%) translateY(-2px); }
+  .material-link {
+    right: 1rem;
+    border: 1px solid rgba(255, 255, 255, .9);
+    background: rgba(247, 246, 243, .3);
+    color: var(--accent);
+  }
+  .sample-link:hover,
+  .sample-link:focus-visible,
+  .answer-link:hover,
+  .answer-link:focus-visible {
+    background: var(--mid);
+    border-color: var(--mid);
+    color: var(--bg);
+  }
+  .material-link:hover,
+  .material-link:focus-visible {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+
+  /* ── Fade-in ─────────────────────────── */
+  .fade {
+    opacity: 0; transform: translateY(18px);
+    transition: opacity .6s ease, transform .6s ease;
+  }
+  .fade.in { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav>
+  <span class="nav-label">インタラクションデザイン ／ Z05–Z08</span>
+  <button class="nav-toggle" type="button" aria-label="メニューを開く" aria-expanded="false">
+    <span></span>
+  </button>
+  <ul class="nav-links">
+    <li><a href="#examples">模範解答</a></li>
+    <li><a href="#purpose">目的</a></li>
+    <li><a href="#deliverables">提出物</a></li>
+    <li><a href="#schedule">スケジュール</a></li>
+    <li><a href="#criteria">評価</a></li>
+    <li><a href="#tips">アドバイス</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<header class="hero fade">
+  <div class="hero-eyebrow">
+    <span class="eyebrow-tag">課題 Z05–Z08</span>
+    <span class="eyebrow-line"></span>
+    <span class="eyebrow-sub">UI/UXデザイン制作 ／ 4週間</span>
+  </div>
+  <h1 class="hero-title">
+    <em>「ほっとする」</em>を感じる<br>
+    スマホ用アプリを<br>
+    提案・デザインする
+  </h1>
+  <div class="hero-meta">
+    <p><strong>科目</strong>　インタラクションデザイン</p>
+    <p><strong>課題番号</strong>　Z05 〜 Z08</p>
+    <p><strong>期間</strong>　4週間</p>
+    <p><strong>提出形式</strong>　Keynote / Canva（16:9）PDF + 動画</p>
+    <div class="badge-row">
+      <span class="badge">Persona</span>
+      <span class="badge">Journey Map</span>
+      <span class="badge">UI / UX Design</span>
+      <span class="badge">Prototype</span>
+    </div>
+  </div>
+</header>
+
+<!-- Slideshow -->
+<section class="slideshow-section fade" id="examples" aria-label="課題紹介スライドショー">
+  <div class="slideshow-shell">
+    <div class="slideshow-header">
+      <div class="slideshow-title">模範解答例</div>
+      <div class="slideshow-count"><span id="current-slide">01</span> / 14</div>
+    </div>
+    <div class="slideshow" data-slideshow>
+      <div class="slides">
+        <div class="slide is-active"><img src="assets/01-01.png" alt="スライド 01" loading="eager"></div>
+        <div class="slide"><img src="assets/01-02.png" alt="スライド 02" loading="lazy"></div>
+        <div class="slide"><img src="assets/01-03.png" alt="スライド 03" loading="lazy"></div>
+        <div class="slide"><img src="assets/01-04.png" alt="スライド 04" loading="lazy"></div>
+        <div class="slide"><img src="assets/01-05.png" alt="スライド 05" loading="lazy"></div>
+        <div class="slide"><img src="assets/01-06.png" alt="スライド 06" loading="lazy"></div>
+        <div class="slide"><img src="assets/01-07.png" alt="スライド 07" loading="lazy"></div>
+        <div class="slide"><img src="assets/01-08.png" alt="スライド 08" loading="lazy"></div>
+        <div class="slide"><img src="assets/01-09.png" alt="スライド 09" loading="lazy"></div>
+        <div class="slide"><img src="assets/01-10.png" alt="スライド 10" loading="lazy"></div>
+        <div class="slide"><img src="assets/01-11.png" alt="スライド 11" loading="lazy"></div>
+        <div class="slide"><img src="assets/01-12.png" alt="スライド 12" loading="lazy"></div>
+        <div class="slide"><img src="assets/01-13.png" alt="スライド 13" loading="lazy"></div>
+        <div class="slide"><img src="assets/01-14.png" alt="スライド 14" loading="lazy"></div>
+      </div>
+      <button class="slide-button prev" type="button" aria-label="前のスライド">&lsaquo;</button>
+      <button class="slide-button next" type="button" aria-label="次のスライド">&rsaquo;</button>
+      <div class="slideshow-dots" aria-label="スライド選択"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 1: Purpose -->
+<section class="section fade" id="purpose">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <h2 class="section-title">この課題の目的</h2>
+  </div>
+  <div class="purpose-grid">
+    <div class="purpose-card">
+      <div class="purpose-icon">Workflow</div>
+      <p class="purpose-text">UI/UXデザインの作業フローを理解し、実際に手を動かして体験する</p>
+    </div>
+    <div class="purpose-card">
+      <div class="purpose-icon">Persona</div>
+      <p class="purpose-text">ペルソナを設定し、ターゲットのニーズを把握する力をつける</p>
+    </div>
+    <div class="purpose-card">
+      <div class="purpose-icon">Journey Map</div>
+      <p class="purpose-text">カスタマージャーニーマップを作成し、ユーザー体験を設計する力をつける</p>
+    </div>
+    <div class="purpose-card">
+      <div class="purpose-icon">UI Design</div>
+      <p class="purpose-text">ユーザー体験を考えた画面デザインを制作できるようになる</p>
+    </div>
+  </div>
+</section>
+
+<!-- Section 2: Deliverables -->
+<section class="section fade" id="deliverables">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <h2 class="section-title">提出するプレゼンテーション資料</h2>
+  </div>
+  <div class="deliverables">
+    <div class="deliverable-item">
+      <span class="dl-num">01</span>
+      <div>
+        <div class="dl-title">アプリの概要</div>
+        <div class="dl-body">
+          名称、アプリの内容、想定ユーザー（ペルソナ）、主な機能を整理して記述する
+        </div>
+      </div>
+      <span class="dl-tag">Overview</span>
+    </div>
+    <div class="deliverable-item">
+      <span class="dl-num">02</span>
+      <div>
+        <div class="dl-title">ペルソナ</div>
+        <div class="dl-body">
+          <ul>
+            <li>名前・年齢・性別・職業属性</li>
+            <li>趣味・興味・ライフスタイル</li>
+            <li>抱えている悩みや課題</li>
+            <li>このサービスを使う目的・きっかけ</li>
+            <li>（できれば）写真イメージを添える</li>
+          </ul>
+        </div>
+      </div>
+      <span class="dl-tag">Persona</span>
+    </div>
+    <div class="deliverable-item">
+      <span class="dl-num">03</span>
+      <div>
+        <div class="dl-title">カスタマージャーニーマップ</div>
+        <div class="dl-body">
+          <ul>
+            <li>ペルソナの1日の行動を時系列で整理</li>
+            <li>行動・思考・感情をマッピング</li>
+            <li>サービスに出会うタイミング・使うシーンを明確化</li>
+            <li>ペインポイントとゲインポイントを整理</li>
+          </ul>
+        </div>
+      </div>
+      <span class="dl-tag">Journey</span>
+    </div>
+    <div class="deliverable-item">
+      <span class="dl-num">04</span>
+      <div>
+        <div class="dl-title">アプリの主要画面 UIデザイン</div>
+        <div class="dl-body">
+          <ul>
+            <li>AdobeXD・Figma・Canva で最低3画面を作成</li>
+            <li>例）トップ ／ 機能ページ ／ 登録ページ</li>
+            <li>色・フォント・レイアウトをターゲットに合わせて設計</li>
+            <li>画面遷移（プロトタイプ）を設定する</li>
+            <li>エモーショナルデザインの視点を取り入れる</li>
+          </ul>
+        </div>
+      </div>
+      <span class="dl-tag">UI Design</span>
+    </div>
+    <div class="deliverable-item">
+      <span class="dl-num">05</span>
+      <div>
+        <div class="dl-title">アプリの解説</div>
+        <div class="dl-body">
+          コンセプト・概要・目的・機能に加え、UI/UXの詳細説明（デザインの特徴、カラー、フォント、操作方法、インタラクション等）を記述する
+        </div>
+      </div>
+      <span class="dl-tag">Docs</span>
+    </div>
+    <div class="deliverable-item">
+      <span class="dl-num">06</span>
+      <div>
+        <div class="dl-title">最終提出形式</div>
+        <div class="dl-body">
+          Keynote または Canva（1920×1080 px ／ 16:9 ／ 横向き）で作成し、<strong>PDFと動画</strong>に書き出して提出
+        </div>
+      </div>
+      <span class="dl-tag">Submit</span>
+    </div>
+  </div>
+</section>
+
+<!-- Section 3: Schedule -->
+<section class="section fade" id="schedule">
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <h2 class="section-title">4週間の進め方</h2>
+  </div>
+  <div class="schedule-track">
+    <div class="schedule-week">
+      <div class="schedule-dot"></div>
+      <div class="week-code">Z05 ／ Week 1</div>
+      <div class="week-theme">発見・定義 ― アイデア発想・計画</div>
+      <div class="week-body">
+        テーマ設定・ターゲット設定・アイデア出しを行う。ターゲットを絞り込み、そのターゲットに適した小規模スマホアプリを企画する。ペルソナを設定し、カスタマージャーニーマップを作成。アプリアイデア案をまとめる。
+      </div>
+    </div>
+    <div class="schedule-week">
+      <div class="schedule-dot"></div>
+      <div class="week-code">Z06 ／ Week 2</div>
+      <div class="week-theme">デザイン ― ワイヤーフレーム &amp; ビジュアル開始</div>
+      <div class="week-body">
+        サイト構成図・ワイヤーフレームを作成（手書き可）。TOP・機能画面・登録/ログイン画面など主要画面の情報設計を考える。AdobeXD・Figma・Canvaでビジュアルデザインを開始し、配色・フォント・トーンを決定する。
+      </div>
+    </div>
+    <div class="schedule-week">
+      <div class="schedule-dot"></div>
+      <div class="week-code">Z07 ／ Week 3</div>
+      <div class="week-theme">デザイン完了 ― 自己評価・改善</div>
+      <div class="week-body">
+        デザインを完成させ、自己評価で問題点を洗い出し改善する。Keynote / Canvaのプレゼンテーションファイル作成を開始する。
+      </div>
+    </div>
+    <div class="schedule-week">
+      <div class="schedule-dot"></div>
+      <div class="week-code">Z08 ／ Week 4</div>
+      <div class="week-theme">評価・改善 ― 最終仕上げ・発表</div>
+      <div class="week-body">
+        プレゼンテーションファイルを最終仕上げし、ターゲットへの訴求ポイントとUIデザインの工夫を説明できるよう準備する。他の人の作品を評価し、フィードバックをもとに最終版を提出する。
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 4: Criteria -->
+<section class="section fade" id="criteria">
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <h2 class="section-title">評価基準</h2>
+  </div>
+  <table class="criteria-table">
+    <thead>
+      <tr>
+        <th>観点</th>
+        <th>評価内容</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>企画力</td>
+        <td>オリジナルな発想と、ターゲットに合わせた企画ができているか</td>
+      </tr>
+      <tr>
+        <td>設計力</td>
+        <td>カスタマージャーニーやUIが論理的に設計されているか</td>
+      </tr>
+      <tr>
+        <td>デザイン力</td>
+        <td>UIデザインがターゲットに適した表現になっているか</td>
+      </tr>
+      <tr>
+        <td>表現力</td>
+        <td>発表でわかりやすく伝えられているか</td>
+      </tr>
+      <tr>
+        <td>誠実さ</td>
+        <td>スケジュールを守り、丁寧に制作できているか</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- Tips -->
+<section class="section fade" id="tips">
+  <div class="section-header">
+    <span class="section-num">05</span>
+    <h2 class="section-title">各段階のアドバイス</h2>
+  </div>
+  <div class="tips-grid">
+    <div class="tip-card">
+      <div class="tip-step">Step 01</div>
+      <div class="tip-title">ペルソナ作成</div>
+      <div class="tip-body">
+        <ul>
+          <li>ターゲット像を具体化する（年齢・性別・職業・悩み・ライフスタイル）</li>
+          <li>写真イメージを添えるとデザインのトーンが定まりやすい</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-step">Step 02</div>
+      <div class="tip-title">カスタマージャーニーマップ</div>
+      <div class="tip-body">
+        <ul>
+          <li>日常行動・課題・感情の変化をマップ化する</li>
+          <li>サービスが役立つタイミングを可視化する</li>
+          <li>ペインポイントとゲインポイントを特定する</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-step">Step 03</div>
+      <div class="tip-title">UIデザイン制作</div>
+      <div class="tip-body">
+        <ul>
+          <li>ジャーニーマップから導き出した「必要な体験」を画面に落とし込む</li>
+          <li>画面遷移も考えてプロトタイピングを設定する</li>
+          <li>ターゲットに合わせたトーン（色・フォント・レイアウト）を設計する</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Notice -->
+<section class="section fade">
+  <div class="section-header">
+    <span class="section-num">06</span>
+    <h2 class="section-title">注意事項</h2>
+  </div>
+  <div class="notice-list">
+    <div class="notice-item">テーマは自由ですが、<strong>ターゲットを絞る</strong>ことが重要です</div>
+    <div class="notice-item">見た目の派手さではなく、<strong>「使いやすさ」</strong>を意識してください</div>
+    <div class="notice-item">わからないことがあれば<strong>早めに質問</strong>してください</div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <p>Interaction Design ／ Z05–Z08</p>
+  <p>Kazuyoshi Suzuki</p>
+</footer>
+
+<a class="fixed-link sample-link" href="https://okaeri-tsuuchi-v9m376a.gamma.site/" target="_blank" rel="noopener">考え方サンプル</a>
+<a class="fixed-link answer-link" href="https://test0505.my.canva.site/dahj6cq8xzg" target="_blank" rel="noopener">模範解答</a>
+<a class="fixed-link material-link" href="https://ixd2026-01.webflow.io/" target="_blank" rel="noopener">インタラクションデザイン教材</a>
+
+<script>
+  const fades = document.querySelectorAll('.fade');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.07 });
+  fades.forEach(el => io.observe(el));
+
+  const nav = document.querySelector('nav');
+  const navToggle = document.querySelector('.nav-toggle');
+  if (nav && navToggle) {
+    navToggle.addEventListener('click', () => {
+      const isOpen = nav.classList.toggle('is-open');
+      navToggle.setAttribute('aria-expanded', String(isOpen));
+      navToggle.setAttribute('aria-label', isOpen ? 'メニューを閉じる' : 'メニューを開く');
+    });
+    nav.querySelectorAll('.nav-links a').forEach(link => {
+      link.addEventListener('click', () => {
+        nav.classList.remove('is-open');
+        navToggle.setAttribute('aria-expanded', 'false');
+        navToggle.setAttribute('aria-label', 'メニューを開く');
+      });
+    });
+  }
+
+  const slideshow = document.querySelector('[data-slideshow]');
+  if (slideshow) {
+    const slides = [...slideshow.querySelectorAll('.slide')];
+    const dotsWrap = slideshow.querySelector('.slideshow-dots');
+    const count = document.getElementById('current-slide');
+    let current = 0;
+    let timer;
+
+    const dots = slides.map((_, index) => {
+      const dot = document.createElement('button');
+      dot.className = 'slideshow-dot';
+      dot.type = 'button';
+      dot.setAttribute('aria-label', `${index + 1}枚目のスライド`);
+      dot.addEventListener('click', () => {
+        showSlide(index);
+        restart();
+      });
+      dotsWrap.appendChild(dot);
+      return dot;
+    });
+
+    const showSlide = index => {
+      current = (index + slides.length) % slides.length;
+      slides.forEach((slide, i) => slide.classList.toggle('is-active', i === current));
+      dots.forEach((dot, i) => dot.classList.toggle('is-active', i === current));
+      count.textContent = String(current + 1).padStart(2, '0');
+    };
+
+    const nextSlide = () => showSlide(current + 1);
+    const start = () => { timer = window.setInterval(nextSlide, 3500); };
+    const stop = () => window.clearInterval(timer);
+    const restart = () => { stop(); start(); };
+
+    slideshow.querySelector('.prev').addEventListener('click', () => {
+      showSlide(current - 1);
+      restart();
+    });
+    slideshow.querySelector('.next').addEventListener('click', () => {
+      nextSlide();
+      restart();
+    });
+    slideshow.addEventListener('mouseenter', stop);
+    slideshow.addEventListener('mouseleave', start);
+    slideshow.addEventListener('focusin', stop);
+    slideshow.addEventListener('focusout', start);
+
+    showSlide(0);
+    start();
+  }
+</script>
+</body>
+</html>
